@@ -4,7 +4,7 @@
 //  (c) 2024-2026 TDolphin
 //
 
-#include "ProcessorResourceScope.hpp"
+#include "ResourceScope.hpp"
 
 #include <proto/exec.h>
 #include <proto/processor.h>
@@ -13,9 +13,9 @@
 
 APTR ProcessorBase = nullptr;
 
-namespace AOS
+namespace AOS::Processor
 {
-    ProcessorResourceScope::ProcessorResourceScope(bool exceptionOnError)
+    ResourceScope::ResourceScope(bool exceptionOnError)
     {
         ProcessorBase = OpenResource(PROCESSORNAME);
         if (ProcessorBase == nullptr && exceptionOnError)
@@ -25,17 +25,17 @@ namespace AOS
         }
     }
 
-    ProcessorResourceScope::~ProcessorResourceScope()
+    ResourceScope::~ResourceScope()
     {
         // There is no CloseResource() function (see comment in exec.library/OpenResource() function), so we don't close the resource here.
     }
 
-    APTR ProcessorResourceScope::resource() const
+    APTR ResourceScope::resource() const
     {
         return ProcessorBase;
     }
 
-    bool ProcessorResourceScope::isOpen() const
+    bool ResourceScope::isOpen() const
     {
         return ProcessorBase != nullptr;
     }

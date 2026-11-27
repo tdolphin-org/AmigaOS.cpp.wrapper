@@ -12,7 +12,7 @@
 
 #include <resources/processor.h>
 
-namespace AOS::Resources::Processor
+namespace AOS::Processor
 {
     enum class CPUFamily : unsigned long
     {

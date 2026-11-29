@@ -12,7 +12,11 @@
 
 #include "Core/Singleton.hpp"
 
+#include "CPUInfo.hpp"
 #include "ResourceScope.hpp"
+
+#include <cstdint>
+#include <vector>
 
 namespace AOS::Processor
 {
@@ -23,6 +27,11 @@ namespace AOS::Processor
         ResourceScope mResourceScope;
 
         ResourceCore();
+
+      public:
+        std::uint32_t GetCPUsCount() const;
+        CPUInfo GetCPU(std::uint32_t processorIndex) const;
+        std::vector<CPUInfo> GetAllCPUs() const;
     };
 
     /// @brief Main processor resource singleton.

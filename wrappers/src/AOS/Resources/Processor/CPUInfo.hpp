@@ -45,4 +45,12 @@ namespace AOS::Processor
             return index < features.size() && features.test(index);
         }
     };
+
+    // converts a enums to a human-readable string.
+
+    std::string to_string(CPUFamily family);
+    std::string to_string(CPUFeature feature);
+    std::string to_string(Endianness endianness);
+    std::string to_string(VectorType vectorType);
+    std::string to_string(ProcessorArchitecture architecture);
 }

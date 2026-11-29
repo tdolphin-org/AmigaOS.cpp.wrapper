@@ -18,7 +18,7 @@
 
 namespace AOS::Processor
 {
-    struct ProcessorInfo
+    struct CPUInfo
     {
         CPUFamily family = CPUFamily::UNKNOWN; // Processor family.
         std::uint32_t model = 0; // Processor model; ARM uses a manufacturer-specific part number.

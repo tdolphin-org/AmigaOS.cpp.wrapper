@@ -22,6 +22,29 @@
 
 namespace AOS::Dos
 {
+    namespace
+    {
+        constexpr std::uint64_t ticksPerSecond = 50;
+        constexpr std::uint64_t ticksPerMinute = 60 * ticksPerSecond;
+        constexpr std::uint64_t ticksPerDay = 24 * 60 * ticksPerMinute;
+
+        std::string dateStampToString(const LONG days, const LONG minutes, const LONG ticks, const DateFormat format)
+        {
+            struct DateTime dateTime { };
+            dateTime.dat_Stamp.ds_Days = days;
+            dateTime.dat_Stamp.ds_Minute = minutes;
+            dateTime.dat_Stamp.ds_Tick = ticks;
+            dateTime.dat_Format = static_cast<UBYTE>(format);
+
+            UBYTE dateBuffer[LEN_DATSTRING] = { };
+            dateTime.dat_StrDate = dateBuffer;
+            if (DateToStr(&dateTime) == FALSE)
+                throw std::out_of_range("DateToStr could not format the date");
+
+            return reinterpret_cast<const char *>(dateBuffer);
+        }
+    }
+
     Process *Library::FindProcess() noexcept
     {
         auto pTask = Exec::Library::libFindTask();
@@ -64,33 +87,31 @@ namespace AOS::Dos
         return { };
     }
 
-    std::string Library::libDateToStr(const std::uint64_t totalTicks, const DateFormat format)
+    std::string Library::libDateToStrForTicks(const std::uint64_t totalTicks, const DateFormat format)
     {
 #ifdef TRACE_AMIGAOS
         std::cout << __PRETTY_FUNCTION__ << "(" << totalTicks << ")" << std::endl;
 #endif
-
-        constexpr std::uint64_t ticksPerSecond = 50;
-        constexpr std::uint64_t ticksPerMinute = 60 * ticksPerSecond;
-        constexpr std::uint64_t ticksPerDay = 24 * 60 * ticksPerMinute;
 
         const std::uint64_t days = totalTicks / ticksPerDay;
         if (days > static_cast<std::uint64_t>(std::numeric_limits<LONG>::max()))
             throw std::out_of_range("totalTicks is outside the DateStamp range");
 
         const std::uint64_t ticksToday = totalTicks % ticksPerDay;
-        struct DateTime dateTime { };
-        dateTime.dat_Stamp.ds_Days = static_cast<LONG>(days);
-        dateTime.dat_Stamp.ds_Minute = static_cast<LONG>(ticksToday / ticksPerMinute);
-        dateTime.dat_Stamp.ds_Tick = static_cast<LONG>(ticksToday % ticksPerMinute);
-        dateTime.dat_Format = static_cast<UBYTE>(format);
+        return dateStampToString(static_cast<LONG>(days), static_cast<LONG>(ticksToday / ticksPerMinute),
+                                 static_cast<LONG>(ticksToday % ticksPerMinute), format);
+    }
 
-        UBYTE dateBuffer[LEN_DATSTRING] = { };
-        dateTime.dat_StrDate = dateBuffer;
-        if (DateToStr(&dateTime) == FALSE)
-            throw std::out_of_range("DateToStr could not format totalTicks");
+    std::string Library::libDateToStrForDays(const std::int32_t daysSinceEpoch, const DateFormat format)
+    {
+#ifdef TRACE_AMIGAOS
+        std::cout << __PRETTY_FUNCTION__ << "(" << daysSinceEpoch << ")" << std::endl;
+#endif
 
-        return reinterpret_cast<const char *>(dateBuffer);
+        if (daysSinceEpoch < 0)
+            throw std::out_of_range("daysSinceEpoch must not be negative");
+
+        return dateStampToString(static_cast<LONG>(daysSinceEpoch), 0, 0, format);
     }
 
     BPTR Library::libCreateDir(const std::string &name) noexcept

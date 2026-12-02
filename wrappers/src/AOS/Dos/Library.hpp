@@ -31,7 +31,9 @@ namespace AOS::Dos
         static std::string libNameFromLock(BPTR lock) noexcept;
 
         /// @brief converts ticks since 1978-01-01 to a DOS-format date string
-        static std::string libDateToStr(std::uint64_t totalTicks, const DateFormat format = DateFormat::Dos);
+        static std::string libDateToStrForTicks(std::uint64_t totalTicks, const DateFormat format = DateFormat::Dos);
+        /// @brief converts days since 1978-01-01 to a DOS-format date string
+        static std::string libDateToStrForDays(std::int32_t daysSinceEpoch, const DateFormat format = DateFormat::Dos);
 
         /// @brief calls dos.library/CreateDir()
         static BPTR libCreateDir(const std::string &name) noexcept;

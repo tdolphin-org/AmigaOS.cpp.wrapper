@@ -8,10 +8,9 @@
 
 #include "std/optional.hpp"
 
-#include <aros/inquire.h>
-#include <exec/types.h>
+#include "AOS/TagsScope.hpp"
 
-#include <string>
+#include <exec/types.h>
 
 namespace AOS::Aros
 {

@@ -6,8 +6,7 @@
 
 #include "Library.hpp"
 
-#include "AOS/TagsScope.hpp"
-
+#include <aros/inquire.h>
 #include <proto/aros.h>
 #include <stdexcept>
 

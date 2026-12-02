@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "ValueTypes/DateFormat.hpp"
 #include "ValueTypes/GVF.hpp"
 
 #include "std/optional.hpp"
@@ -28,6 +29,9 @@ namespace AOS::Dos
 
         /// @brief calls dos.library/NameFromLock(lock) .. name from lock
         static std::string libNameFromLock(BPTR lock) noexcept;
+
+        /// @brief converts ticks since 1978-01-01 to a DOS-format date string
+        static std::string libDateToStr(std::uint64_t totalTicks, const DateFormat format = DateFormat::Dos);
 
         /// @brief calls dos.library/CreateDir()
         static BPTR libCreateDir(const std::string &name) noexcept;

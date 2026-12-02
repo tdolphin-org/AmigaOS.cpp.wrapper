@@ -14,8 +14,11 @@
 #include "LockScope.hpp"
 
 #include "amiga_std_light/iostream.hpp"
+#include <dos/datetime.h>
 #include <dos/dostags.h>
 #include <proto/dos.h>
+#include <limits>
+#include <stdexcept>
 
 namespace AOS::Dos
 {
@@ -59,6 +62,35 @@ namespace AOS::Dos
             return buffer;
 
         return { };
+    }
+
+    std::string Library::libDateToStr(const std::uint64_t totalTicks, const DateFormat format)
+    {
+#ifdef TRACE_AMIGAOS
+        std::cout << __PRETTY_FUNCTION__ << "(" << totalTicks << ")" << std::endl;
+#endif
+
+        constexpr std::uint64_t ticksPerSecond = 50;
+        constexpr std::uint64_t ticksPerMinute = 60 * ticksPerSecond;
+        constexpr std::uint64_t ticksPerDay = 24 * 60 * ticksPerMinute;
+
+        const std::uint64_t days = totalTicks / ticksPerDay;
+        if (days > static_cast<std::uint64_t>(std::numeric_limits<LONG>::max()))
+            throw std::out_of_range("totalTicks is outside the DateStamp range");
+
+        const std::uint64_t ticksToday = totalTicks % ticksPerDay;
+        struct DateTime dateTime { };
+        dateTime.dat_Stamp.ds_Days = static_cast<LONG>(days);
+        dateTime.dat_Stamp.ds_Minute = static_cast<LONG>(ticksToday / ticksPerMinute);
+        dateTime.dat_Stamp.ds_Tick = static_cast<LONG>(ticksToday % ticksPerMinute);
+        dateTime.dat_Format = static_cast<UBYTE>(format);
+
+        UBYTE dateBuffer[LEN_DATSTRING] = { };
+        dateTime.dat_StrDate = dateBuffer;
+        if (DateToStr(&dateTime) == FALSE)
+            throw std::out_of_range("DateToStr could not format totalTicks");
+
+        return reinterpret_cast<const char *>(dateBuffer);
     }
 
     BPTR Library::libCreateDir(const std::string &name) noexcept

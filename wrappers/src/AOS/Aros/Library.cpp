@@ -82,8 +82,8 @@ namespace AOS::Aros
     ULONG Library::libArosInquire(const TagsScope &tags) noexcept
     {
 #ifdef TRACE_AMIGAOS
-        std::cout << __PRETTY_FUNCTION__ << "()" << std::endl;
+        std::cout << __PRETTY_FUNCTION__ << "()" << std::endl << "Tags: " << tags.toString() << std::endl;
 #endif
-        return ArosInquire(tags.tagItems());
+        return ArosInquireA(tags.tagItems());
     }
 }

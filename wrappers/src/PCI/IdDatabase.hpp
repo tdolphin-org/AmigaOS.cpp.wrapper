@@ -1,0 +1,24 @@
+//
+//  AmigaOS C++ wrapper
+//
+//  (c) 2024-2026 TDolphin
+//
+
+#pragma once
+
+#include <string>
+
+namespace PCI
+{
+    class IdDatabase
+    {
+      public:
+        /// @brief get the vendor name for a PCI vendor ID
+        /// @return the vendor name, or "Unknown" if the ID is not in the database
+        static std::string GetVendorName(const unsigned long vendorId);
+
+        /// @brief get the name for a PCI base class ID
+        /// @return the class name, or "Unknown" if the ID is not in the database
+        static std::string GetClassName(const unsigned long classId);
+    };
+}

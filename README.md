@@ -20,6 +20,9 @@ AOS_WRAPPER_MODULES = Core AOS
 # then $(wildcard …/src/<module>/*.cpp) compiled with the project's own CPPC/AR
 ```
 
+The platform-independent PCI vendor lookup is in `wrappers/src/PCI/`; downstream
+projects using it should also compile that module's source.
+
 So this repo's `wrappers/Makefile` only needs the two tools that build
 `amiga_std_light` (`$(CPPC)` and `$(AR)`); all other requirements are owned by
 the consuming project.

@@ -15,9 +15,8 @@
 
 #include "amiga_std_light/iostream.hpp"
 #include <dos/datetime.h>
-#include <dos/dostags.h>
-#include <proto/dos.h>
 #include <limits>
+#include <proto/dos.h>
 #include <stdexcept>
 
 namespace AOS::Dos

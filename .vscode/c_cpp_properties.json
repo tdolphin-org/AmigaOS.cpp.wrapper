@@ -42,6 +42,7 @@
             "name": "cross_aros",
             "includePath": [
                 "${workspaceFolder}/**",
+                "/opt/aros/gen/include/",
                 "/opt/aros/Development/include/"
             ],
             "defines": [

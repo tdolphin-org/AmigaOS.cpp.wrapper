@@ -32,6 +32,8 @@
 
 #include "IdDatabase.hpp"
 
+#include "AOS/Dos/FileHandleScope.hpp"
+
 #include <algorithm>
 #include <iterator>
 
@@ -2604,6 +2606,62 @@ namespace PCI
             { 0x40, "Coprocessor" },
             { 0xFF, "Unassigned class" },
         };
+
+        bool IsHexDigit(const char value)
+        {
+            return (value >= '0' && value <= '9') || (value >= 'a' && value <= 'f') || (value >= 'A' && value <= 'F');
+        }
+
+        unsigned short ParseHexId(const std::string &line, const std::size_t offset)
+        {
+            unsigned short id = 0;
+            for (std::size_t i = offset; i < offset + 4; ++i)
+            {
+                const char value = line[i];
+                id = static_cast<unsigned short>(id << 4);
+                if (value >= '0' && value <= '9')
+                    id = static_cast<unsigned short>(id | (value - '0'));
+                else if (value >= 'a' && value <= 'f')
+                    id = static_cast<unsigned short>(id | (value - 'a' + 10));
+                else
+                    id = static_cast<unsigned short>(id | (value - 'A' + 10));
+            }
+            return id;
+        }
+
+        bool IsVendorLine(const std::string &line)
+        {
+            return line.size() >= 7 && IsHexDigit(line[0]) && IsHexDigit(line[1]) && IsHexDigit(line[2]) && IsHexDigit(line[3])
+                   && line[4] == ' ' && line[5] == ' ';
+        }
+
+        bool IsDeviceLine(const std::string &line)
+        {
+            return line.size() >= 8 && line[0] == '\t' && IsHexDigit(line[1]) && IsHexDigit(line[2]) && IsHexDigit(line[3])
+                   && IsHexDigit(line[4]) && line[5] == ' ' && line[6] == ' ';
+        }
+
+        bool FindDeviceInLine(const std::string &line, const unsigned short vendorId, const unsigned short deviceId,
+                              bool &currentVendorMatches, std::string &deviceName)
+        {
+            if (line.empty() || line[0] == '#')
+                return false;
+
+            if (line[0] != '\t')
+            {
+                currentVendorMatches = IsVendorLine(line) && ParseHexId(line, 0) == vendorId;
+                return false;
+            }
+
+            if (currentVendorMatches && IsDeviceLine(line) && ParseHexId(line, 1) == deviceId)
+            {
+                deviceName.assign(line, 7, std::string::npos);
+                return true;
+            }
+
+            return false;
+        }
+
     }
 
     std::string IdDatabase::GetVendorName(const unsigned long vendorId)
@@ -2632,5 +2690,57 @@ namespace PCI
             return "Unknown";
 
         return pciClass->name;
+    }
+
+    std::string IdDatabase::GetDeviceName(const unsigned long vendorId, const unsigned long deviceId)
+    {
+        if (vendorId > 0xFFFFUL || deviceId > 0xFFFFUL)
+            return "Unknown";
+
+        AOS::Dos::FileHandleScope file("DEVS:pci.ids", AOS::Dos::OpenMode::OldFile, false);
+        if (!file.fileHandle())
+            return "Unknown";
+
+        const auto vendor = static_cast<unsigned short>(vendorId);
+        const auto device = static_cast<unsigned short>(deviceId);
+        bool currentVendorMatches = false;
+        std::string line;
+        std::string deviceName;
+        char buffer[512];
+
+        for (;;)
+        {
+            const auto bytesRead = file.Read(buffer, sizeof(buffer));
+            if (!bytesRead)
+                return "Unknown";
+            if (*bytesRead == 0)
+                break;
+
+            for (std::size_t i = 0; i < *bytesRead; ++i)
+            {
+                if (buffer[i] == '\n')
+                {
+                    if (!line.empty() && line.back() == '\r')
+                        line.pop_back();
+                    if (FindDeviceInLine(line, vendor, device, currentVendorMatches, deviceName))
+                        return deviceName;
+                    line.clear();
+                }
+                else
+                {
+                    line.push_back(buffer[i]);
+                }
+            }
+        }
+
+        if (!line.empty())
+        {
+            if (line.back() == '\r')
+                line.pop_back();
+            if (FindDeviceInLine(line, vendor, device, currentVendorMatches, deviceName))
+                return deviceName;
+        }
+
+        return "Unknown";
     }
 }

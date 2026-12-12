@@ -20,5 +20,9 @@ namespace PCI
         /// @brief get the name for a PCI base class ID
         /// @return the class name, or "Unknown" if the ID is not in the database
         static std::string GetClassName(const unsigned long classId);
+
+        /// @brief get the device name from DEVS:pci.ids
+        /// @return the device name, or "Unknown" if the file or ID is not available
+        static std::string GetDeviceName(const unsigned long vendorId, const unsigned long deviceId);
     };
 }

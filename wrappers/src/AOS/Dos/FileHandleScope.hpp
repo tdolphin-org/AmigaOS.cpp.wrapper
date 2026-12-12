@@ -6,10 +6,14 @@
 
 #pragma once
 
+#include <std/optional.hpp>
+
 #include <dos/dos.h>
+#include <cstddef>
 #include <string>
 
 #undef Close
+#undef Read
 
 namespace AOS::Dos
 {
@@ -39,8 +43,13 @@ namespace AOS::Dos
         /// @brief write to file handle
         /// @param buffer pointer to buffer to write
         /// @param length number of bytes to write
-        /// @return number of bytes written, or -1 on error
-        long Write(const void *buffer, const long length);
+        /// @return number of bytes written, or an empty optional on error
+        std::optional<std::size_t> Write(const void *buffer, const std::size_t length);
+        /// @brief read from file handle
+        /// @param buffer destination buffer
+        /// @param length maximum number of bytes to read
+        /// @return number of bytes read (0 at end of file), or an empty optional on error
+        std::optional<std::size_t> Read(void *buffer, const std::size_t length);
 
         BPTR fileHandle()
         {

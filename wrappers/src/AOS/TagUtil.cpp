@@ -602,17 +602,18 @@ namespace AOS
         return ToString::FromHexValue(tagItem.ti_Tag) + "=" + std::to_string(tagItem.ti_Data);
     }
 
-    std::string TagUtil::TagDataSTRPTR(const ULONG value)
+    std::string TagUtil::TagDataSTRPTR(const decltype(TagItem::ti_Data) value)
     {
-        return "\"" + std::string((const char *)value) + "\"";
+        const auto *string = reinterpret_cast<const char *>(value);
+        return string == nullptr ? "NULL" : "\"" + std::string(string) + "\"";
     }
 
-    std::string TagUtil::TagDataBool(const ULONG value)
+    std::string TagUtil::TagDataBool(const decltype(TagItem::ti_Data) value)
     {
         return value == TRUE ? "TRUE" : "FALSE";
     }
 
-    std::string TagUtil::TagDataChar(const ULONG value)
+    std::string TagUtil::TagDataChar(const decltype(TagItem::ti_Data) value)
     {
         return std::string("'") + (char)value + "'";
     }

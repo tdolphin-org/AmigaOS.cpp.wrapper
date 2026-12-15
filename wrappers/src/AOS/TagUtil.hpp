@@ -1,7 +1,7 @@
 //
 //  AmigaOS C++ wrapper
 //
-//  (c) 2024-2025 TDolphin
+//  (c) 2024-2026 TDolphin
 //
 
 #include <exec/types.h>
@@ -41,8 +41,8 @@ namespace AOS
         static std::string toString(const Tag tagName);
         static std::string toString(const TagItem &tagItem);
 
-        static std::string TagDataSTRPTR(const ULONG value);
-        static std::string TagDataBool(const ULONG value);
-        static std::string TagDataChar(const ULONG value);
+        static std::string TagDataSTRPTR(const decltype(TagItem::ti_Data) value);
+        static std::string TagDataBool(const decltype(TagItem::ti_Data) value);
+        static std::string TagDataChar(const decltype(TagItem::ti_Data) value);
     };
 }

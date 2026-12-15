@@ -23,17 +23,17 @@ std::string ToString::FromDataPointer(const void *value)
     return std::string(buffer);
 }
 
-std::string ToString::FromHexValue(const unsigned long value)
+std::string ToString::FromHexValue(const unsigned long long value)
 {
     char buffer[32];
-    std::snprintf(buffer, sizeof(buffer), "0x%lx", value);
+    std::snprintf(buffer, sizeof(buffer), "0x%llx", value);
     return std::string(buffer);
 }
 
-std::string ToString::FromHexValue(const unsigned long value, const int width)
+std::string ToString::FromHexValue(const unsigned long long value, const int width)
 {
     char buffer[32];
-    std::snprintf(buffer, sizeof(buffer), "0x%0*lx", width, value);
+    std::snprintf(buffer, sizeof(buffer), "0x%0*llx", width, value);
     return std::string(buffer);
 }
 

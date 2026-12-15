@@ -22,8 +22,8 @@ class ToString
 {
   public:
     static std::string FromDataPointer(const void *value);
-    static std::string FromHexValue(const unsigned long value);
-    static std::string FromHexValue(const unsigned long value, const int width);
+    static std::string FromHexValue(const unsigned long long value);
+    static std::string FromHexValue(const unsigned long long value, const int width);
     static std::string Concatenate(const std::vector<std::string> &array, const std::string &separator);
     static std::string FromBytesValue(const unsigned long value, const MemorySizeUnit unit = MemorySizeUnit::AutoRound,
                                       const bool ceiling = false);

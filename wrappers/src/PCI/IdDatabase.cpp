@@ -35,7 +35,10 @@
 #include "AOS/Dos/FileHandleScope.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <iterator>
+#include <utility>
+#include <vector>
 
 namespace PCI
 {
@@ -2629,39 +2632,107 @@ namespace PCI
             return id;
         }
 
-        bool IsVendorLine(const std::string &line)
+        bool IsVendorLine(const std::string &contents, const std::size_t lineStart, const std::size_t lineLength)
         {
-            return line.size() >= 7 && IsHexDigit(line[0]) && IsHexDigit(line[1]) && IsHexDigit(line[2]) && IsHexDigit(line[3])
-                   && line[4] == ' ' && line[5] == ' ';
+            return lineLength >= 7 && IsHexDigit(contents[lineStart]) && IsHexDigit(contents[lineStart + 1])
+                   && IsHexDigit(contents[lineStart + 2]) && IsHexDigit(contents[lineStart + 3])
+                   && contents[lineStart + 4] == ' ' && contents[lineStart + 5] == ' ';
         }
 
-        bool IsDeviceLine(const std::string &line)
+        bool IsDeviceLine(const std::string &contents, const std::size_t lineStart, const std::size_t lineLength)
         {
-            return line.size() >= 8 && line[0] == '\t' && IsHexDigit(line[1]) && IsHexDigit(line[2]) && IsHexDigit(line[3])
-                   && IsHexDigit(line[4]) && line[5] == ' ' && line[6] == ' ';
+            return lineLength >= 8 && contents[lineStart] == '\t' && IsHexDigit(contents[lineStart + 1])
+                   && IsHexDigit(contents[lineStart + 2]) && IsHexDigit(contents[lineStart + 3])
+                   && IsHexDigit(contents[lineStart + 4]) && contents[lineStart + 5] == ' ' && contents[lineStart + 6] == ' ';
         }
 
-        bool FindDeviceInLine(const std::string &line, const unsigned short vendorId, const unsigned short deviceId,
-                              bool &currentVendorMatches, std::string &deviceName)
+        struct DeviceEntry
         {
-            if (line.empty() || line[0] == '#')
-                return false;
+            std::uint32_t id;
+            std::size_t nameOffset;
+            std::size_t nameLength;
+        };
 
-            if (line[0] != '\t')
+        struct DeviceCache
+        {
+            std::string contents;
+            std::vector<DeviceEntry> entries;
+            bool loaded = false;
+        };
+
+        DeviceCache deviceCache;
+
+        void AddDeviceEntryFromLine(const std::string &contents, const std::size_t lineStart, std::size_t lineEnd,
+                                    bool &hasCurrentVendor, unsigned short &currentVendorId, std::vector<DeviceEntry> &entries)
+        {
+            if (lineEnd > lineStart && contents[lineEnd - 1] == '\r')
+                --lineEnd;
+
+            const auto lineLength = lineEnd - lineStart;
+            if (lineLength == 0 || contents[lineStart] == '#')
+                return;
+
+            if (contents[lineStart] != '\t')
             {
-                currentVendorMatches = IsVendorLine(line) && ParseHexId(line, 0) == vendorId;
-                return false;
+                hasCurrentVendor = IsVendorLine(contents, lineStart, lineLength);
+                if (hasCurrentVendor)
+                    currentVendorId = ParseHexId(contents, lineStart);
+                return;
             }
 
-            if (currentVendorMatches && IsDeviceLine(line) && ParseHexId(line, 1) == deviceId)
+            if (hasCurrentVendor && IsDeviceLine(contents, lineStart, lineLength))
             {
-                deviceName.assign(line, 7, std::string::npos);
-                return true;
+                const auto deviceId = ParseHexId(contents, lineStart + 1);
+                const auto id = (static_cast<std::uint32_t>(currentVendorId) << 16) | deviceId;
+                entries.push_back({ id, lineStart + 7, lineLength - 7 });
             }
+        }
 
+    }
+
+    bool IdDatabase::LoadDeviceCache()
+    {
+        if (deviceCache.loaded)
+            return true;
+
+        AOS::Dos::FileHandleScope file("DEVS:pci.ids", AOS::Dos::OpenMode::OldFile, false);
+        if (!file.fileHandle())
             return false;
+
+        std::string contents;
+        char buffer[512];
+        for (;;)
+        {
+            const auto bytesRead = file.Read(buffer, sizeof(buffer));
+            if (!bytesRead)
+                return false;
+            if (*bytesRead == 0)
+                break;
+            contents.append(buffer, *bytesRead);
         }
 
+        std::vector<DeviceEntry> entries;
+        bool hasCurrentVendor = false;
+        unsigned short currentVendorId = 0;
+        std::size_t lineStart = 0;
+        while (lineStart < contents.size())
+        {
+            auto lineEnd = contents.find('\n', lineStart);
+            if (lineEnd == std::string::npos)
+                lineEnd = contents.size();
+            AddDeviceEntryFromLine(contents, lineStart, lineEnd, hasCurrentVendor, currentVendorId, entries);
+            if (lineEnd == contents.size())
+                break;
+            lineStart = lineEnd + 1;
+        }
+
+        std::sort(entries.begin(), entries.end(), [](const DeviceEntry &left, const DeviceEntry &right) {
+            return left.id < right.id;
+        });
+        deviceCache.contents = std::move(contents);
+        deviceCache.entries = std::move(entries);
+        deviceCache.loaded = true;
+        return true;
     }
 
     std::string IdDatabase::GetVendorName(const unsigned long vendorId)
@@ -2697,50 +2768,15 @@ namespace PCI
         if (vendorId > 0xFFFFUL || deviceId > 0xFFFFUL)
             return "Unknown";
 
-        AOS::Dos::FileHandleScope file("DEVS:pci.ids", AOS::Dos::OpenMode::OldFile, false);
-        if (!file.fileHandle())
+        if (!LoadDeviceCache())
             return "Unknown";
 
-        const auto vendor = static_cast<unsigned short>(vendorId);
-        const auto device = static_cast<unsigned short>(deviceId);
-        bool currentVendorMatches = false;
-        std::string line;
-        std::string deviceName;
-        char buffer[512];
+        const auto id = (static_cast<std::uint32_t>(vendorId) << 16) | static_cast<std::uint32_t>(deviceId);
+        const auto entry = std::lower_bound(deviceCache.entries.begin(), deviceCache.entries.end(), id,
+                                            [](const DeviceEntry &candidate, const std::uint32_t key) { return candidate.id < key; });
+        if (entry == deviceCache.entries.end() || entry->id != id)
+            return "Unknown";
 
-        for (;;)
-        {
-            const auto bytesRead = file.Read(buffer, sizeof(buffer));
-            if (!bytesRead)
-                return "Unknown";
-            if (*bytesRead == 0)
-                break;
-
-            for (std::size_t i = 0; i < *bytesRead; ++i)
-            {
-                if (buffer[i] == '\n')
-                {
-                    if (!line.empty() && line.back() == '\r')
-                        line.pop_back();
-                    if (FindDeviceInLine(line, vendor, device, currentVendorMatches, deviceName))
-                        return deviceName;
-                    line.clear();
-                }
-                else
-                {
-                    line.push_back(buffer[i]);
-                }
-            }
-        }
-
-        if (!line.empty())
-        {
-            if (line.back() == '\r')
-                line.pop_back();
-            if (FindDeviceInLine(line, vendor, device, currentVendorMatches, deviceName))
-                return deviceName;
-        }
-
-        return "Unknown";
+        return deviceCache.contents.substr(entry->nameOffset, entry->nameLength);
     }
 }

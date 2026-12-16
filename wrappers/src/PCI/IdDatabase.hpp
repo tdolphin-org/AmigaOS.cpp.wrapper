@@ -21,6 +21,10 @@ namespace PCI
         /// @return the class name, or "Unknown" if the ID is not in the database
         static std::string GetClassName(const unsigned long classId);
 
+        /// @brief load the device database from DEVS:pci.ids if it is not already loaded
+        /// @return true if the cache is loaded, or false if the file could not be read
+        static bool LoadDeviceCache();
+
         /// @brief get the device name from DEVS:pci.ids
         /// @return the device name, or "Unknown" if the file or ID is not available
         static std::string GetDeviceName(const unsigned long vendorId, const unsigned long deviceId);

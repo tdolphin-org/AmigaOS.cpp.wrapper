@@ -4,12 +4,13 @@
 #  (c) 2024-2026 TDolphin
 #
 
-.PHONY: all build clean cross_amigaos_m68k morphos_ppc cross_morphos_ppc cross_aros_x86_64
+.PHONY: all build clean cross_amigaos_m68k morphos_ppc cross_morphos_ppc cross_aros_x86 cross_aros_x86_64
 
 all:
 	@echo "make cross_amigaos_m68k  - cross compilation on linux (AmigaOS m68k)"
 	@echo "make morphos_ppc         - build on MorphOS (PPC)"
 	@echo "make cross_morphos_ppc   - cross compilation on linux (MorphOS PPC)"
+	@echo "make cross_aros_x86      - cross compilation on linux (AROS x86)"
 	@echo "make cross_aros_x86_64   - cross compilation on linux (AROS x86_64)"
 	@echo "make clean               - remove all .o and .lib files"
 
@@ -34,18 +35,32 @@ cross_morphos_ppc: AR=ppc-morphos-ar
 cross_morphos_ppc: MORE_CPP_FLAGS="-noixemul -flto"
 cross_morphos_ppc: build
 
-# AROS x86_64 - conventional location for the cross SDK. This points at the generated
+# AROS x86 - conventional location for the cross SDK. This points at the generated
 # AROS "Development" tree (sysroot with Zune headers/libs). Like the other targets
 # (m68k via /opt/amiga, MorphOS via the compiler's own sysroot) this is a machine-
 # independent path: on machines that follow the convention it is /opt/aros/Development.
-# Override per-build with:  make cross_aros_x86_64 AROS_SYSROOT=/custom/path
+# Override per-build with:  make cross_aros_x86 AROS_SYSROOT=/custom/path
 AROS_SYSROOT ?= /opt/aros/Development
+
+cross_aros_x86: TARGET="Cross AROS x86"
+cross_aros_x86: SUB_BUILD_PATH=aros/x86
+cross_aros_x86: CPPC=x86-aros-g++
+cross_aros_x86: AR=x86-aros-ar
+cross_aros_x86: MORE_CPP_FLAGS="-std=gnu++17 --sysroot=$(AROS_SYSROOT)"
+cross_aros_x86: build
+
+# AROS x86_64 - conventional location for the cross SDK. This points at the generated
+# AROS "Development" tree (sysroot with Zune headers/libs). Like the other targets
+# (m68k via /opt/amiga, MorphOS via the compiler's own sysroot) this is a machine-
+# independent path: on machines that follow the convention it is /opt/aros64/Development.
+# Override per-build with:  make cross_aros_x86_64 AROS_64_SYSROOT=/custom/path
+AROS_64_SYSROOT ?= /opt/aros64/Development
 
 cross_aros_x86_64: TARGET="Cross AROS x86_64"
 cross_aros_x86_64: SUB_BUILD_PATH=aros/x86_64
 cross_aros_x86_64: CPPC=x86_64-aros-g++
 cross_aros_x86_64: AR=x86_64-aros-ar
-cross_aros_x86_64: MORE_CPP_FLAGS="-std=gnu++17 --sysroot=$(AROS_SYSROOT)"
+cross_aros_x86_64: MORE_CPP_FLAGS="-std=gnu++17 --sysroot=$(AROS_64_SYSROOT)"
 cross_aros_x86_64: build
 
 build:

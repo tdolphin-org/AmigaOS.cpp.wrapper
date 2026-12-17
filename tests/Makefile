@@ -6,17 +6,19 @@
 #  (c) 2024-2026 TDolphin
 #
 
-.PHONY: all build clean cross_amigaos_m68k morphos_ppc cross_morphos_ppc cross_aros_x86_64
+.PHONY: all build clean cross_amigaos_m68k morphos_ppc cross_morphos_ppc cross_aros_x86 cross_aros_x86_64
 
 all:
 	@echo "# Available actions:"
 	@echo "make cross_amigaos_m68k - AmigaOS m68k build (cross compilation on linux)"
 	@echo "make morphos_ppc        - MorphOS PowerPC build"
 	@echo "make cross_morphos_ppc  - MorphOS PowerPC build (cross compilation on linux)"
+	@echo "make cross_aros_x86     - AROS x86 build (cross compilation on linux)"
 	@echo "make cross_aros_x86_64  - AROS x86_64 build (cross compilation on linux)"
 	@echo "make clean              - remove test build artifacts"
 
 AROS_SYSROOT ?= /opt/aros/Development
+AROS_64_SYSROOT ?= /opt/aros64/Development
 
 CPP_FLAGS = $(MORE_CPP_FLAGS) -I../wrappers/src \
 	-fno-rtti -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden -Os
@@ -51,11 +53,18 @@ cross_morphos_ppc: MORE_CPP_FLAGS=-noixemul -fno-threadsafe-statics -D_GLIBCXX_H
 cross_morphos_ppc: MORE_LFLAGS=-noixemul -Wl,--gc-sections
 cross_morphos_ppc: build
 
+cross_aros_x86: TARGET="Cross AROS x86"
+cross_aros_x86: SUB_BUILD_PATH=aros/x86
+cross_aros_x86: CPPC=x86-aros-g++
+cross_aros_x86: MORE_CPP_FLAGS=-std=gnu++17 --sysroot=$(AROS_SYSROOT)
+cross_aros_x86: MORE_LFLAGS=--sysroot=$(AROS_SYSROOT)
+cross_aros_x86: build
+
 cross_aros_x86_64: TARGET="Cross AROS x86_64"
 cross_aros_x86_64: SUB_BUILD_PATH=aros/x86_64
 cross_aros_x86_64: CPPC=x86_64-aros-g++
-cross_aros_x86_64: MORE_CPP_FLAGS=-std=gnu++17 --sysroot=$(AROS_SYSROOT)
-cross_aros_x86_64: MORE_LFLAGS=--sysroot=$(AROS_SYSROOT)
+cross_aros_x86_64: MORE_CPP_FLAGS=-std=gnu++17 --sysroot=$(AROS_64_SYSROOT)
+cross_aros_x86_64: MORE_LFLAGS=--sysroot=$(AROS_64_SYSROOT)
 cross_aros_x86_64: build
 
 build:

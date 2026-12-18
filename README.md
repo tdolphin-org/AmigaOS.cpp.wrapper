@@ -48,27 +48,42 @@ ___
 
 ### Linux cross compilation for AROS
 
-Build the AROS cross-compiler + hosted AROS first (stable **ABIv11** tree, not bleeding edge):
+Build the AROS cross-compiler + hosted AROS first. For x86_64 use the stable
+**ABIv11** tree. The 32-bit `linux-i386` target is built separately:
 
 - [AROS stable sources](https://github.com/deadwood2/AROS) + `scripts/rebuild.sh` - see [AROS Getting Started](https://elwis.github.io/aros-getting-started/docs/01-build-environment.html)
 - System dependencies: `sudo apt install gcc g++ make git flex bison gawk python3 python3-mako libx11-dev libpng-dev genisoimage cmake curl nasm autoconf automake libxext-dev liblzo2-dev libxxf86vm-dev libsdl1.2-dev byacc yasm xorriso mtools`
 
-AROS does **not** ship with a fixed install location and `x86_64-aros-g++` has no
-built-in `--sysroot` (otherwise it picks up host Linux headers). To make the
-environment machine-independent, map your existing AROS build onto the
-conventional `/opt/aros` layout (symlinks + `--sysroot`-baking compiler wrappers),
+AROS does **not** ship with a fixed install location and its cross-compilers have
+no built-in `--sysroot` (otherwise they pick up host Linux headers). To make the
+environment machine-independent, map each AROS build onto a conventional
+architecture-specific location (symlinks + `--sysroot`-baking compiler wrappers),
 in the same spirit as `/opt/amiga` (m68k) and the MorphOS SDK:
 
 ```sh
-sudo /bin/sh tools/install-aros-cross.sh /path/to/your/arosbuilds
-echo 'export PATH=/opt/aros/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
+sudo /bin/sh tools/install-aros-cross.sh --arch x86 \
+  --toolchain /path/to/aros-toolchain-i386 \
+  --sysroot /path/to/aros-linux-i386/bin/linux-i386/AROS/Development \
+  /path/to/your/arosbuilds
+sudo /bin/sh tools/install-aros-cross.sh --arch x86_64 /path/to/your/x86_64-arosbuilds
+echo 'export PATH=/opt/aros/bin:/opt/aros64/bin:$PATH' >> ~/.bashrc && source ~/.bashrc
 ```
 
-Run this **once** (not before every `make`) - re-run only if the AROS build tree
-moves. `AROS_SYSROOT` in `wrappers/Makefile` defaults to `/opt/aros/Development`
-and can be overridden per-build:
+For `linux-i386`, use `AROS/scripts/gimmearos-ext.sh`: select i386 in the
+toolchain configure/build steps, then select and build `linux-i386` in the AROS
+configure/build steps. That script installs the compiler separately (by default
+under `~/aros-toolchain-i386`) and produces the sysroot under
+`aros-linux-i386/bin/linux-i386/AROS/Development`, so pass both paths to the
+installer as shown above. The compiler prefix is `i386-aros`.
+
+Run the installer once for each available architecture (not before every
+`make`); re-run it only if the corresponding toolchain or sysroot moves. The
+x86 sysroot defaults to `/opt/aros/Development`, and x86_64 defaults to
+`/opt/aros64/Development`. They can be overridden per build:
 
 ```sh
-make cross_aros_x86_64                            # AROS_SYSROOT=/opt/aros/Development
-make cross_aros_x86_64 AROS_SYSROOT=/custom/path
+make cross_aros_x86                                # AROS_SYSROOT=/opt/aros/Development
+make cross_aros_x86 AROS_SYSROOT=/custom/path
+make cross_aros_x86_64                             # AROS_64_SYSROOT=/opt/aros64/Development
+make cross_aros_x86_64 AROS_64_SYSROOT=/custom/path
 ```

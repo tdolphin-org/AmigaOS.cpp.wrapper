@@ -44,8 +44,8 @@ AROS_SYSROOT ?= /opt/aros/Development
 
 cross_aros_x86: TARGET="Cross AROS x86"
 cross_aros_x86: SUB_BUILD_PATH=aros/x86
-cross_aros_x86: CPPC=x86-aros-g++
-cross_aros_x86: AR=x86-aros-ar
+cross_aros_x86: CPPC=i386-aros-g++
+cross_aros_x86: AR=i386-aros-ar
 cross_aros_x86: MORE_CPP_FLAGS="-std=gnu++17 --sysroot=$(AROS_SYSROOT)"
 cross_aros_x86: build
 

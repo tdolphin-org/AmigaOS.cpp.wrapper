@@ -47,14 +47,35 @@
             ],
             "defines": [
                 "__AROS__",
-                "__AROS_X86_64"
+                "__AROS_X86"
             ],
-            "compilerPath": "/opt/aros/bin/x86_64-aros-g++",
+            "compilerPath": "/opt/aros/bin/i386-aros-g++",
             "cStandard": "c17",
             "cppStandard": "c++17",
             "intelliSenseMode": "linux-gcc-x64",
             "compilerArgs": [
                 "--sysroot=/opt/aros/Development",
+                "-std=gnu++17"
+            ],
+            "configurationProvider": "ms-vscode.makefile-tools"
+        },
+        {
+            "name": "cross_aros64",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "/opt/aros64/gen/include/",
+                "/opt/aros64/Development/include/"
+            ],
+            "defines": [
+                "__AROS__",
+                "__AROS_X86_64"
+            ],
+            "compilerPath": "/opt/aros64/bin/x86_64-aros-g++",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64",
+            "compilerArgs": [
+                "--sysroot=/opt/aros64/Development",
                 "-std=gnu++17"
             ],
             "configurationProvider": "ms-vscode.makefile-tools"

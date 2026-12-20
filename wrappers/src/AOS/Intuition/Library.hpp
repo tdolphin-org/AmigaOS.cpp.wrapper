@@ -1,7 +1,7 @@
 //
 //  AmigaOS C++ wrapper
 //
-//  (c) 2024-2025 TDolphin
+//  (c) 2024-2026 TDolphin
 //
 
 #pragma once
@@ -16,7 +16,7 @@ namespace AOS::Intuition
     {
         std::string name; // monitor name
         std::string driverName;
-        std::string manufacturerName;
+        std::optional<std::string> manufacturerName;
         unsigned long manufacturerId; // as in PCI ID
         unsigned long productId; // as in PCI ID
         unsigned long memorySize; // in Bytes

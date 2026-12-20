@@ -24,7 +24,7 @@ namespace AOS::Intuition
     {
         Object **pMonitorsArray = GetMonitorList(nullptr);
         if (!pMonitorsArray)
-            return {};
+            return { };
 
         std::vector<Monitor> result;
 
@@ -43,7 +43,7 @@ namespace AOS::Intuition
 
             if (removeMultiMonitor) // check for multi-monitor setups, so .1, .2 suffixes
             {
-                std::string monitorNameStr(pMonitorName);
+                std::string monitorNameStr = pMonitorName ? pMonitorName : "";
                 auto dotPos = monitorNameStr.rfind('.');
                 auto suffixLength = monitorNameStr.length() - dotPos - 1;
                 if (suffixLength > 0 && suffixLength <= 2)
@@ -64,8 +64,9 @@ namespace AOS::Intuition
             GetAttr(MA_EngineClock, pMonitorsArray[i], &engineClock);
 #endif
 
-            result.push_back({ pMonitorName, pDriverName, pManufacturerName, manufacturerId, productId, memorySize,
-                               memoryClock ? std::optional<unsigned long>(memoryClock) : std::nullopt,
+            result.push_back({ pMonitorName ? pMonitorName : "", pDriverName ? pDriverName : "",
+                               pManufacturerName ? std::optional<std::string>(pManufacturerName) : std::nullopt, manufacturerId, productId,
+                               memorySize, memoryClock ? std::optional<unsigned long>(memoryClock) : std::nullopt,
                                engineClock ? std::optional<unsigned long>(engineClock) : std::nullopt });
 
             i++;

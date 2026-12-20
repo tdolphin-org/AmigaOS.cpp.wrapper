@@ -48,7 +48,8 @@ namespace AOS::Exec
 
         Forbid();
         for (struct Node *node = list->lh_Head; node->ln_Succ; node = node->ln_Succ)
-            result.push_back({ node->ln_Name, std::nullopt, (NT_Type)node->ln_Type });
+            if (node->ln_Name)
+                result.push_back({ node->ln_Name, std::nullopt, (NT_Type)node->ln_Type });
         Permit();
 
         return result;
@@ -65,8 +66,9 @@ namespace AOS::Exec
         for (struct Node *node = list->lh_Head; node->ln_Succ; node = node->ln_Succ)
         {
             lib = (struct ::Library *)node;
-            result.push_back({ lib->lib_Node.ln_Name, std::to_string(lib->lib_Version) + "." + std::to_string(lib->lib_Revision),
-                               (NT_Type)lib->lib_Node.ln_Type });
+            if (lib->lib_Node.ln_Name)
+                result.push_back({ lib->lib_Node.ln_Name, std::to_string(lib->lib_Version) + "." + std::to_string(lib->lib_Revision),
+                                   (NT_Type)lib->lib_Node.ln_Type });
         }
         Permit();
 
@@ -84,7 +86,7 @@ namespace AOS::Exec
         for (struct Node *node = list->lh_Head; node->ln_Succ; node = node->ln_Succ)
         {
             device = (struct ::Device *)node;
-            result.push_back({ device->dd_Library.lib_Node.ln_Name,
+            result.push_back({ device->dd_Library.lib_Node.ln_Name ? device->dd_Library.lib_Node.ln_Name : "",
                                std::to_string(device->dd_Library.lib_Version) + "." + std::to_string(device->dd_Library.lib_Revision),
                                (NT_Type)device->dd_Library.lib_Node.ln_Type });
         }

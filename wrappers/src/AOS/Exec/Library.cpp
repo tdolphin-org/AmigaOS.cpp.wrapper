@@ -103,12 +103,12 @@ namespace AOS::Exec
         Permit();
     }
 
-    struct Task *Library::libFindTask() noexcept
+    struct ::Task *Library::libFindTask() noexcept
     {
         return FindTask((char *)nullptr);
     }
 
-    struct Task *Library::libFindTask(const std::string &name) noexcept
+    struct ::Task *Library::libFindTask(const std::string &name) noexcept
     {
         return FindTask(name.c_str());
     }

@@ -21,6 +21,7 @@
 #include <vector>
 
 struct Library;
+struct Task;
 
 namespace AOS::Exec
 {
@@ -74,9 +75,9 @@ namespace AOS::Exec
         static void libPermit() noexcept;
 
         /// @brief calls exec/FindTask(NULL) and return ptr to struct Task
-        static struct Task *libFindTask() noexcept;
+        static struct ::Task *libFindTask() noexcept;
         /// @brief calls exec/FindTask(name) and return ptr to struct Task
-        static struct Task *libFindTask(const std::string &name) noexcept;
+        static struct ::Task *libFindTask(const std::string &name) noexcept;
 
         /// @brief calls exec/AvailMem(name) and returns the amount of free memory given certain attributes
         static unsigned long libAvailMem(const enum MEMF_Type type, const enum MEMF_Avail avail) noexcept;

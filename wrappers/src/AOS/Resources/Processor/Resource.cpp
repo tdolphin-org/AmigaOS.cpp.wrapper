@@ -75,7 +75,7 @@ namespace AOS::Processor
             { GCIT_Vendor, static_cast<const void *>(&vendorId) },
         };
 
-        constexpr std::array featureTags = {
+        constexpr std::array<unsigned long, CPUFeatureCount> featureTags = {
             GCIT_SupportsFPU,
             GCIT_SupportsAltiVec,
             GCIT_SupportsVMX,

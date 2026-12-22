@@ -61,6 +61,11 @@ namespace AOS::Dos
         /// @return The resulting path after adding the part or an empty optional if the operation failed
         static std::optional<std::string> libAddPart(const std::string &path, const std::string &part) noexcept;
 
+        /// @brief calls dos.library/FilePart (Extract the file part from a path)
+        /// @param path base path
+        /// @return The file part of the path or an empty optional if the operation failed
+        static std::string libFilePart(const std::string &path) noexcept;
+
         /// @brief calls dos.library/GetVar (Get a system or local variable)
         /// The default is to try to get a local variable first, then
         /// to try to get a global environment variable.

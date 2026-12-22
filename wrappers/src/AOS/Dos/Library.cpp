@@ -36,7 +36,7 @@ namespace AOS::Dos
             dateTime.dat_Format = static_cast<UBYTE>(format);
 
             UBYTE dateBuffer[LEN_DATSTRING] = { };
-            dateTime.dat_StrDate = dateBuffer;
+            dateTime.dat_StrDate = reinterpret_cast<decltype(dateTime.dat_StrDate)>(dateBuffer);
             if (DateToStr(&dateTime) == FALSE)
                 throw std::out_of_range("DateToStr could not format the date");
 
@@ -238,6 +238,12 @@ namespace AOS::Dos
             return std::optional<std::string>(buffer);
 
         return std::nullopt;
+    }
+
+    std::string Library::libFilePart(const std::string &path) noexcept
+    {
+        auto filePart = FilePart(path.c_str());
+        return std::string(filePart);
     }
 
     std::optional<std::string> Library::libGetVar(const std::string &name, const enum AOS::Dos::GVF type) noexcept

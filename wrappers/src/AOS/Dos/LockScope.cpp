@@ -50,6 +50,10 @@ namespace AOS::Dos
         {
             if (exceptionOnError)
             {
+                // destructor is not called when constructor throws, so release the lock here
+                UnLock(mpLock);
+                mpLock = 0;
+
                 auto error = std::string { __PRETTY_FUNCTION__ } + " Examine(..) failed!";
                 throw std::runtime_error(error);
             }
@@ -90,6 +94,10 @@ namespace AOS::Dos
         {
             if (exceptionOnError)
             {
+                // destructor is not called when constructor throws, so release the lock here
+                UnLock(mpLock);
+                mpLock = 0;
+
                 auto error = std::string { __PRETTY_FUNCTION__ } + " Examine(..) failed!";
                 throw std::runtime_error(error);
             }

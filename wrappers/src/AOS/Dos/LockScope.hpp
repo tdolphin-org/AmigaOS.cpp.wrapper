@@ -26,9 +26,14 @@ namespace AOS::Dos
       public:
         /// @param name file or directory name
         LockScope(const std::string &name, bool exceptionOnError = true);
-        /// @param pLock lock to file or directory
+        /// @param pLock lock to file or directory; the scope takes ownership and calls UnLock on destruction
+        /// (also on error when exceptionOnError = true). Caller must not UnLock or use pLock after this.
+        /// Example: LockScope s(libCreateDir(path), false); (CreateDir returns a fresh lock)
         LockScope(const BPTR pLock, bool exceptionOnError = true);
         ~LockScope();
+
+        LockScope(const LockScope &) = delete;
+        LockScope &operator=(const LockScope &) = delete;
 
         /// @brief invalidate handler, no UnLock on destructor
         void Invalidate();

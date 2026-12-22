@@ -50,6 +50,12 @@ namespace AOS::ASL
         if (req == nullptr || req->fr_File == nullptr || req->fr_File[0] == '\0')
             return std::nullopt;
 
+#if defined(__AROS__)
+        if (req->fr_Drawer != nullptr && req->fr_Drawer[0] != '\0')
+            return AOS::Dos::Library::libAddPart(req->fr_Drawer, req->fr_File);
+
+        return std::string(req->fr_File);
+#else
         // check drawer name validity
         if (req->fr_Drawer != nullptr && req->fr_Drawer[0] != '\0')
         {
@@ -70,6 +76,7 @@ namespace AOS::ASL
         }
 
         return std::string(req->fr_File);
+#endif
     }
 
     FileRequesterTagsBuilder &FileRequesterTagsBuilder::tagHookFunc(const HookFunc pHookFunc)
